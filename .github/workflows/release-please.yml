@@ -1,0 +1,31 @@
+# Release Please — versioning + CHANGELOG driven by Conventional Commits.
+# Runs on pushes to develop and maintains a release PR toward main. Merging that
+# PR (manual validation) tags the release; deploy-staging then fires on main.
+#
+# Config lives in release-please-config.json + .release-please-manifest.json
+# (manifest mode → supports per-package versions in a monorepo).
+#
+# NOTE (finalised in P4b): Release Please is natively trunk-oriented. Driving a
+# develop→main split has two viable variants (release PR *is* the promotion, vs
+# promotion PR + release PR). This file is the starting point; the exact wiring
+# is validated in the P4b release/deploy phase.
+name: release-please
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

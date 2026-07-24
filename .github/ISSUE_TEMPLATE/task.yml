@@ -1,0 +1,45 @@
+name: Task (loop spec)
+description: A unit of work the shipyard delivery loop can pick up autonomously.
+title: "feat: "
+labels: ["status:todo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Each issue is a **loop spec**: goal + verification + stopping rule.
+        The loop reads these fields to develop, review and merge the work autonomously.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What outcome this delivers, and why (link the CDC section).
+      placeholder: "As a <user> I want <capability> so that <value>. (source: CDC §X)"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria (verification)
+      description: Testable, checkable conditions. These become the tests (TDD) and the reviewer's checklist.
+      placeholder: |
+        - [ ] greet('Ada') returns 'Hello, Ada!'
+        - [ ] empty name raises a validation error
+    validations:
+      required: true
+  - type: input
+    id: dod
+    attributes:
+      label: Definition of done (stopping rule)
+      placeholder: "All acceptance criteria pass in CI; docs updated if public API changed."
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package (monorepo scope)
+      options: [none, api, admin, mobile, infra, shared]
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      options: [safe, sensitive]

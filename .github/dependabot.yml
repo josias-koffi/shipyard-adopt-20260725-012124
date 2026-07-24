@@ -1,0 +1,20 @@
+# Dependabot — dependency + security updates, PRs targeting the integration branch.
+# Ecosystems below match this repo's real layout: GitHub Actions workflows, and a
+# single npm package at the root (package.json). There are no runtime dependencies
+# and no lockfile today, so npm PRs will be rare until dependencies are added.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: develop
+    labels: ["dependencies"]
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    target-branch: develop
+    labels: ["dependencies"]
+    open-pull-requests-limit: 10
