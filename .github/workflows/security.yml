@@ -19,7 +19,7 @@ jobs:
 
       # Filesystem scan: vulnerable dependencies (SCA) + leaked secrets.
       - name: Trivy filesystem (vuln + secret)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -30,7 +30,7 @@ jobs:
 
       # Config scan: Dockerfiles, Terraform, Kubernetes, etc.
       - name: Trivy config (IaC / Dockerfile)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
