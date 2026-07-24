@@ -1,0 +1,38 @@
+# Trivy security gate — required check on PRs to the integration branch.
+# Free, unlimited, no account. Blocks merges on HIGH/CRITICAL findings across
+# dependencies (SCA), IaC/Dockerfiles, and hard-coded secrets.
+name: security
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: trivy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Filesystem scan: vulnerable dependencies (SCA) + leaked secrets.
+      - name: Trivy filesystem (vuln + secret)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+
+      # Config scan: Dockerfiles, Terraform, Kubernetes, etc.
+      - name: Trivy config (IaC / Dockerfile)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '1'

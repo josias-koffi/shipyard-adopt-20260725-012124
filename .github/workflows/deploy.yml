@@ -1,0 +1,59 @@
+# Deploy — staging is automatic on push to main (i.e. on a released version);
+# production waits for manual approval via the GitHub Environment "production"
+# (required reviewers). Same artifact promoted staging→prod, no rebuild.
+#
+# TO CLARIFY: this repo has no deploy tooling detected (no Dockerfile, no IaC, no
+# hosting config). Replace the two `TO CLARIFY` run steps below with the real deploy
+# commands, and create the `staging` / `production` GitHub Environments. Until then
+# this workflow is intentionally a no-op that fails loudly rather than half-deploying.
+name: deploy
+
+on:
+  # TO CLARIFY: the `push: branches: [main]` trigger for automatic staging deploys is
+  # deliberately commented out while the deploy commands are undefined — otherwise
+  # adopting shipyard would turn every merge to main red. Re-enable it once the
+  # staging step below is real.
+  # push:
+  #   branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Environment to deploy"
+        type: choice
+        options: [staging, production]
+        default: production
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    # Auto-deploy on every push to main once that trigger is re-enabled; for now only
+    # reachable via a manual dispatch with target=staging.
+    if: ${{ github.event_name == 'push' || inputs.target == 'staging' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to staging
+        run: |
+          echo "TO CLARIFY: no staging deploy command defined for this repo." >&2
+          exit 1
+
+  production:
+    # Gated by the "production" environment's required reviewers → pauses for approval.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to production
+        run: |
+          echo "TO CLARIFY: no production deploy command defined for this repo." >&2
+          exit 1
