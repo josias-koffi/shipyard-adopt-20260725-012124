@@ -1,0 +1,13 @@
+{
+  "name": "adopt-fixture",
+  "version": "0.3.0",
+  "description": "A small existing project used to test shipyard /adopt.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "lint": "node --check src/index.js && node --check src/index.test.js",
+    "test": "node --test",
+    "build": "node -e \"import('node:fs').then(fs=>{fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('src/index.js','dist/index.js')})\""
+  },
+  "license": "MIT"
+}
