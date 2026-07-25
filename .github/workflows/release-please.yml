@@ -1,19 +1,24 @@
-# Release Please — versioning + CHANGELOG driven by Conventional Commits.
-# Runs on pushes to develop and maintains a release PR toward main. Merging that
-# PR (manual validation) tags the release; deploy-staging then fires on main.
+# Release Please — versioning + CHANGELOG from Conventional Commits.
+#
+# Flow (settled in P4b):
+#   feature PRs → develop (the delivery loop) → CI green
+#   → promote.yml keeps a "promote develop → main" PR (your manual release gate)
+#   → you merge it → this workflow runs on main and opens a release PR (version + CHANGELOG)
+#   → you merge the release PR → tag + GitHub Release
+#   → on release_created, staging deploys automatically (calls deploy.yml)
+#   → production stays a separate manual, reviewer-gated dispatch.
+#
+# Release Please is trunk-oriented: it operates on the branch it runs on (main here).
+# The develop→main split is handled by promote.yml — Release Please does not support
+# reading one branch and opening the PR against another.
 #
 # Config lives in release-please-config.json + .release-please-manifest.json
 # (manifest mode → supports per-package versions in a monorepo).
-#
-# NOTE (finalised in P4b): Release Please is natively trunk-oriented. Driving a
-# develop→main split has two viable variants (release PR *is* the promotion, vs
-# promotion PR + release PR). This file is the starting point; the exact wiring
-# is validated in the P4b release/deploy phase.
 name: release-please
 
 on:
   push:
-    branches: [develop]
+    branches: [main]
 
 permissions:
   contents: write
@@ -22,10 +27,22 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      - id: rp
+        uses: googleapis/release-please-action@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # Automatic staging deploy the moment a release is actually cut.
+  deploy-staging:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: staging
+    secrets: inherit

@@ -3,6 +3,21 @@
   "project_type": "existing",
   "stack": "Node.js",
   "architecture_style": "single-module library (src/index.js)",
+  "stack_profile": {
+    "languages": [
+      "JavaScript (Node.js 20, ESM)"
+    ],
+    "package_manager": "npm",
+    "commands": {
+      "install": "npm ci",
+      "lint": "npm run lint",
+      "test": "npm test",
+      "build": "npm run build",
+      "dev": null,
+      "e2e": null
+    },
+    "notes": "No runtime dependencies and no lockfile. lint is node --check syntax-only; tests use the built-in node:test runner. No formatter, coverage tool, dev server or e2e layer."
+  },
   "vault_path": "",
   "vault_project_path": "",
   "vision_source": ".project/vision.md",
@@ -15,7 +30,7 @@
   "specialized_workflows": [],
   "specialized_skills": [],
   "clarifications_pending": [
-    "Deploy commands for staging/production are unknown — .github/workflows/deploy.yml has TO CLARIFY placeholders and its push-to-main trigger is commented out.",
+    "Deploy commands unknown — .github/workflows/deploy.yml is a green no-op; replace the run: of the staging and production steps.",
     "No formatter, no coverage tool, no dev server command detected.",
     "No e2e test layer exists.",
     "GitHub Project board not created: gh token lacks the project scope (run: gh auth refresh -s project), then set loop.board_id."
@@ -39,6 +54,7 @@
     "max_review_rounds": 3,
     "max_attempts_per_issue": 3,
     "max_iterations_per_sprint": 50,
-    "escalated_issues": []
+    "escalated_issues": [],
+    "blockers": []
   }
 }
